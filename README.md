@@ -1,9 +1,6 @@
 
 # StudyMate – Intelligent Study Companion
 
-**Live Application:**  
-https://StudyMate-orpy.onrender.com/
-
 StudyMate is a modern study platform built using the MERN stack. It integrates a Large Language Model (Google Gemini API) to dynamically generate structured study materials including guides, quizzes, and learning roadmaps.
 
 The platform focuses on clean architecture, secure authentication, content persistence, and an engaging study workflow.
