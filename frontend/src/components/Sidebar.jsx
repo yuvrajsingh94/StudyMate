@@ -1,149 +1,100 @@
-import { Link, useNavigate } from "react-router-dom"; // Added useNavigate
+import { NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { LayoutDashboard, Info, LogOut, X, User, MessageSquare, HelpCircle } from "lucide-react";
 
 const Sidebar = ({ isOpen, closeSidebar }) => {
   const { user, logout } = useAuth();
-  const navigate = useNavigate(); // Initialize navigation
+  const navigate = useNavigate();
 
-  // New async logout handler to ensure navigation happens AFTER state is cleared
   const handleLogout = async () => {
     try {
-      await logout(); // Executes the backend cookie clearing and state reset
-      closeSidebar(); // Closes sidebar on mobile
-      navigate("/login"); // Forces redirect to login page
+      await logout();
+      closeSidebar();
+      navigate("/login");
     } catch (error) {
-      console.error("Logout failed:", error);
-      // Fallback: move user anyway if API fails
       navigate("/login");
     }
   };
 
-  const sidebarStyles = {
-    width: "240px",
-    backgroundColor: "#1e293b",
-    color: "white",
-    display: "flex",
-    flexDirection: "column",
-    transition: "transform 0.3s cubic-bezier(0.4, 0, 0.2, 1)", 
-    zIndex: 1000,
-    position: "fixed",
-    height: "100vh",
-    transform: isOpen ? "translateX(0)" : "translateX(-100%)",
-    left: 0,
-    top: 0,
-    boxShadow: isOpen ? "4px 0 15px rgba(0,0,0,0.3)" : "none",
-  };
-
-  const linkStyle = {
-    display: "flex",
-    alignItems: "center",
-    gap: "12px",
-    color: "white",
-    textDecoration: "none",
-    padding: "12px",
-    borderRadius: "8px",
-    marginBottom: "10px",
-    fontSize: "1.1rem",
-    transition: "background-color 0.2s",
-  };
+  const navItemClass = ({ isActive }) =>
+    `flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 text-sm font-medium
+     ${isActive 
+        ? "bg-indigo-600/20 text-indigo-400 border border-indigo-500/30" 
+        : "text-slate-300 hover:bg-slate-800 hover:text-white"
+     }`;
 
   return (
     <>
-      {isOpen && (
-        <div
-          onClick={closeSidebar}
-          style={{
-            position: "fixed",
-            inset: 0,
-            backgroundColor: "rgba(0,0,0,0.5)",
-            zIndex: 999,
-          }}
-        />
-      )}
+      {/* Overlay */}
+      <div
+        onClick={closeSidebar}
+        className={`fixed inset-0 bg-black/50 backdrop-blur-sm z-40 transition-opacity ${
+          isOpen ? "opacity-100 visible" : "opacity-0 invisible"
+        }`}
+      />
 
-      <aside style={sidebarStyles}>
-        <div
-          style={{
-            padding: "20px",
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            borderBottom: "1px solid #334155",
-          }}
-        >
-          <h2 style={{ margin: 0, fontSize: "1.5rem", fontWeight: "bold" }}>
-           StudyMate
+      {/* Sidebar */}
+      <aside
+        className={`fixed top-0 left-0 h-full w-[260px] bg-[#0f172a]/95 backdrop-blur-xl border-r border-slate-800 z-50 
+        transform transition-transform duration-300 ease-in-out
+        ${isOpen ? "translate-x-0" : "-translate-x-full"}`}
+      >
+        {/* Header */}
+        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-800">
+          <h2 className="text-xl font-bold bg-gradient-to-r from-white to-indigo-400 bg-clip-text text-transparent">
+            StudyMate
           </h2>
-          <button
-            onClick={closeSidebar}
-            style={{
-              background: "none",
-              border: "none",
-              color: "white",
-              cursor: "pointer",
-            }}
-          >
-            <X size={24} />
+          <button onClick={closeSidebar} className="text-slate-400 hover:text-white">
+            <X size={22} />
           </button>
         </div>
 
-        <nav style={{ flex: 1, padding: "20px" }}>
-          <Link to="/" style={linkStyle} onClick={closeSidebar} className="hover:bg-slate-700">
-            <LayoutDashboard size={20} />
+        {/* Navigation */}
+        <nav className="flex flex-col gap-2 p-4">
+          <NavLink to="/" className={navItemClass} onClick={closeSidebar}>
+            <LayoutDashboard size={18} />
             Dashboard
-          </Link>
-          <Link to="/about" style={linkStyle} onClick={closeSidebar} className="hover:bg-slate-700">
-            <Info size={20} />
+          </NavLink>
+
+          <NavLink to="/about" className={navItemClass} onClick={closeSidebar}>
+            <Info size={18} />
             About
-          </Link>
-          <Link to="/faq" style={linkStyle} onClick={closeSidebar} className="hover:bg-slate-700">
-            <HelpCircle size={20} />
+          </NavLink>
+
+          <NavLink to="/faq" className={navItemClass} onClick={closeSidebar}>
+            <HelpCircle size={18} />
             FAQ
-          </Link>
-          <Link to="/contact" style={linkStyle} onClick={closeSidebar} className="hover:bg-slate-700/50">
-            <MessageSquare size={20} />
-            Contact Support
-          </Link>
+          </NavLink>
+
+          <NavLink to="/contact" className={navItemClass} onClick={closeSidebar}>
+            <MessageSquare size={18} />
+            Support
+          </NavLink>
         </nav>
 
-        <div style={{ padding: "20px", borderTop: "1px solid #334155", backgroundColor: "#1a2232" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "15px" }}>
-            <div style={{
-                width: "40px", height: "40px", borderRadius: "50%",
-                backgroundColor: "#4f46e5", display: "flex",
-                justifyContent: "center", alignItems: "center", flexShrink: 0
-            }}>
-              {user?.name ? user.name.charAt(0).toUpperCase() : <User size={20} />}
+        {/* User Section */}
+        <div className="absolute bottom-0 w-full p-4 border-t border-slate-800 bg-slate-900/40">
+          
+          <div className="flex items-center gap-3 mb-4">
+            <div className="w-10 h-10 rounded-full bg-indigo-600 flex items-center justify-center font-bold text-white">
+              {user?.name ? user.name.charAt(0).toUpperCase() : <User size={18} />}
             </div>
-            <div style={{ overflow: "hidden" }}>
-              <p style={{ margin: 0, fontWeight: "bold", fontSize: "0.9rem", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+
+            <div className="overflow-hidden">
+              <p className="text-sm font-semibold truncate">
                 {user?.name || "Guest"}
               </p>
-              <p style={{ margin: 0, fontSize: "0.75rem", color: "#94a3b8", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+              <p className="text-xs text-slate-400 truncate">
                 {user?.email || "No email"}
               </p>
             </div>
           </div>
 
           <button
-            onClick={handleLogout} // Changed from logout to handleLogout
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              gap: "8px",
-              width: "100%",
-              padding: "10px",
-              backgroundColor: "#ef4444",
-              color: "white",
-              border: "none",
-              borderRadius: "8px",
-              cursor: "pointer",
-              fontWeight: "bold",
-            }}
+            onClick={handleLogout}
+            className="w-full flex items-center justify-center gap-2 bg-red-500/90 hover:bg-red-500 transition-all py-2 rounded-xl text-sm font-semibold"
           >
-            <LogOut size={18} />
+            <LogOut size={16} />
             Logout
           </button>
         </div>
